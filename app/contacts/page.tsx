@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getContacts, deleteContact, exportContacts, importContacts } from "@/lib/api";
-import ContactForm from "@/components/ContactForm";
-import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import type { Contact } from "@/types/models";
 
 export default function ContactsPage() {
-  const [contacts, setContacts] = useState<any[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
 
-  const loadContacts = async () => {
+  const loadContacts = useCallback(async () => {
     const res = await getContacts(search);
     setContacts(res.data);
-  };
+  }, [search]);
 
   useEffect(() => {
     loadContacts();
-  }, [search]);
+  }, [loadContacts]);
 
   const handleExport = async () => {
     const res = await exportContacts();
@@ -54,19 +53,22 @@ export default function ContactsPage() {
             <th className="border p-2">Nama</th>
             <th className="border p-2">Email</th>
             <th className="border p-2">Telepon</th>
+            <th className="border p-2">Grup</th>
             <th className="border p-2">Aksi</th>
           </tr>
         </thead>
         <tbody>
-          {contacts.map((c) => (
-            <tr key={c.id}>
+      {contacts.map((c) => (
+        <tr key={c.id ?? Math.random()}>
               <td className="border p-2">{c.name}</td>
               <td className="border p-2">{c.email}</td>
               <td className="border p-2">{c.phone}</td>
+              <td className="border p-2">{c.group ? c.group.name : '-'}</td>
               <td className="border p-2 flex gap-2">
                 <a href={`/contacts/${c.id}/edit`} className="px-2 py-1 bg-blue-500 text-white rounded">Edit</a>
                 <button
                   onClick={async () => {
+                    if (!c.id) return;
                     await deleteContact(c.id);
                     loadContacts();
                   }}

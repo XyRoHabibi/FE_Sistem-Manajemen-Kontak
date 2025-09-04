@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { getContact, updateContact } from "@/lib/api";
 import { useParams, useRouter } from "next/navigation";
 import ContactForm from "@/components/ContactForm";
+import type { Contact } from "@/types/models";
 
 export default function EditContactPage() {
   const { id } = useParams();
   const router = useRouter();
-  const [contact, setContact] = useState<any>(null);
+  const [contact, setContact] = useState<Contact | null>(null);
 
   useEffect(() => {
     getContact(Number(id)).then((res) => setContact(res.data));
@@ -22,7 +23,8 @@ export default function EditContactPage() {
       <ContactForm
         defaultValues={contact}
         onSubmit={async (data) => {
-          await updateContact(Number(id), data);
+          if (!id) return;
+          await updateContact(Number(id), data as Contact);
           router.push("/contacts");
         }}
       />
